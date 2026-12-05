@@ -1,0 +1,28 @@
+\begin{table}
+\centering
+\begin{talltblr}[         %% tabularray outer open
+caption={Table 1: Effect of the asset transfer on assets, consumption, income and savings},
+note{}={Difference-in-differences estimates for BRAC's Targeting the Ultra-Poor programme, balanced panel of ultra-poor households surveyed in 2007 (baseline), 2009 and 2011. Each column regresses the outcome on treatment x wave indicators with household and wave fixed effects. Treatment was randomised across 40 BRAC branches; standard errors clustered by branch in parentheses. Values in nominal BDT per year, winsorised at the 99th percentile within wave. Consumption is per capita household expenditure; the consumption column uses households with consumption observed in all three waves. * p<0.1, ** p<0.05, *** p<0.01. Data: Balboni et al. (2022), Harvard Dataverse doi:10.7910/DVN/PPMEIR.},
+]                     %% tabularray outer close
+{                     %% tabularray inner open
+colspec={Q[]Q[]Q[]Q[]Q[]Q[]},
+hline{2}={1-6}{solid, black, 0.05em},
+hline{6}={1-6}{solid, black, 0.05em},
+hline{1}={1-6}{solid, black, 0.08em},
+hline{12}={1-6}{solid, black, 0.08em},
+column{2-6}={}{halign=c},
+column{1}={}{halign=l},
+}                     %% tabularray inner close
+& Productive assets & Livestock value & Consumption p.c. & Respondent income & Cash savings \\
+Treatment x 2009 & \num{12,003}*** & \num{10,894}*** & \num{706} & \num{1,292}** & \num{1,075}*** \\
+& (\num{1,266}) & (\num{462}) & (\num{474}) & (\num{560}) & (\num{71}) \\
+Treatment x 2011 & \num{16,939}*** & \num{11,731}*** & \num{1,268}*** & \num{1,822}*** & \num{1,043}*** \\
+& (\num{1,944}) & (\num{1,022}) & (\num{380}) & (\num{516}) & (\num{70}) \\
+Baseline control mean & 3,871 & 793 & 11,277 & 5,265 & 125 \\
+Household FE & Yes & Yes & Yes & Yes & Yes \\
+Wave FE & Yes & Yes & Yes & Yes & Yes \\
+Households & 6,273 & 6,273 & 5,216 & 6,273 & 6,273 \\
+Observations & \num{18,819} & \num{18,819} & \num{15,648} & \num{18,819} & \num{18,819} \\
+Within R² & \num{0.048} & \num{0.278} & \num{0.006} & \num{0.008} & \num{0.163} \\
+\end{talltblr}
+\end{table}

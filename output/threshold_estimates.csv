@@ -1,0 +1,3 @@
+"Specification","Threshold (log)","CI low (log)","CI high (log)","Threshold (BDT)","Threshold (USD PPP)","Share below","Boot reps with crossing","N"
+"A: log k(2011) vs log k(2007, post-transfer)",2.35656616349627,2.2699357138272,2.46965903424973,9554.64622550755,517.586469420777,0.415024630541872,0.855711422845691,3248
+"B: dlog k(2009-11) vs log k(2009)",NA,NA,NA,NA,NA,NA,0.0480961923847695,3464

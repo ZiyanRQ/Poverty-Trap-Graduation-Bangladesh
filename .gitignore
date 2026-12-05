@@ -1,0 +1,17 @@
+# Raw and derived data are not committed: R/00_setup.R downloads the raw file
+# from Harvard Dataverse, and the other scripts rebuild data/derived/.
+data/raw/*
+data/derived/*
+!data/raw/.gitkeep
+!data/derived/.gitkeep
+
+# R
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
