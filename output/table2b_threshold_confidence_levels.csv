@@ -1,0 +1,3 @@
+"Specification","Threshold_BDT","Draws","Draws_no_threshold","Share_no_threshold","CI90_low_BDT","CI90_high_BDT","CI95_low_BDT","CI95_high_BDT","CI99_low_BDT","CI99_high_BDT"
+"A: 2007 -> 2011 transition (replication)",9554.64622550755,499,72,0.144288577154309,8760.41441546319,10455.6367775088,8678.7785824402,10818.4164893324,8606.92869623271,13850.3643072373
+"B: 2009 -> 2011 one-period dynamics",NA,499,475,0.95190380761523,NA,NA,NA,NA,NA,NA

@@ -33,6 +33,7 @@ This installs any missing packages, downloads the data, and writes every table a
 | `R/02_did.R` | Runs the DiD with household and wave FE (SEs clustered by branch) and the baseline balance checks |
 | `R/03_poverty_trap.R` | Estimates the asset transition equation and the threshold, with a branch-clustered bootstrap |
 | `R/04_tables_figures.R` | Writes Table 1 and Figure 1 |
+| `R/05_confidence_intervals.R` | Writes Table 2: DiD and threshold intervals at 90/95/99% |
 
 ## Methods
 
@@ -72,11 +73,13 @@ What the threshold results show:
 - **(A) replicates the S-shaped transition and the unstable steady state** of the original paper.
 - **The threshold is sensitive to the bandwidth.** It moves little for bandwidths of 0.04–0.10 (9,500–10,200 BDT) but disappears at 0.15 or above (`output/threshold_bandwidth_sensitivity.csv`). About 14% of bootstrap draws find no crossing.
 - **(B) shows convergence, not a trap.** Once the transfer is absorbed, asset changes from 2009 to 2011 fall steadily with the starting level, with a single *stable* point at about USD 286 PPP. Mean reversion from measurement error in assets would push in this direction, so (B) is a weak test against a trap rather than evidence against one.
+- **Conclusions across confidence levels (Table 2).** Every effect in 2011 excludes zero even at 99%. The 2009 consumption effect is not significant at any level (p = 0.14). The 2009 income effect is significant at 95% but not at 99% (p = 0.026). The threshold interval is 8,760–10,456 BDT at 90%, 8,679–10,818 BDT at 95% and 8,607–13,850 BDT at 99%. In 72 of 499 bootstrap draws (14.4%) no threshold is found at all, and the 2009→2011 specification finds one in only about 5% of draws.
 - **Baseline balance is imperfect.** Treated households have younger respondents and more male heads (`output/tableA1_baseline_balance.csv`). The household fixed effects absorb these time-invariant differences.
 
 ## Output
 
 - `output/table1_did.{html,tex,md}` contains Table 1, the DiD estimates.
+- `output/table2_confidence_levels.{html,tex,md}` contains Table 2, with 90/95/99% CIs and p-values. The raw numbers are in `table2a_*.csv` and `table2b_*.csv`.
 - `output/figure1_asset_threshold.{png,pdf}` contains Figure 1, with panel (A) for the transition equation and threshold and panel (B) for one-period dynamics.
 - `output/threshold_estimates.csv` and `output/threshold_bandwidth_sensitivity.csv` contain the threshold estimates and the bandwidth checks.
 - `output/tableA1_baseline_balance.csv` contains the baseline randomisation balance.

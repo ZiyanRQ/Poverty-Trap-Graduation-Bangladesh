@@ -1,0 +1,30 @@
+\begin{table}
+\centering
+\begin{talltblr}[         %% tabularray outer open
+caption={Table 2: Treatment effects and asset threshold at 90\%, 95\% and 99\% confidence},
+note{}={Panel A: DiD estimates from Table 1 (household and wave FE). Confidence intervals use standard errors clustered by branch and a t distribution with 39 degrees of freedom. Panel B: percentile intervals from 499 branch-clustered bootstrap draws; draws with no upward crossing are excluded from the intervals and reported separately. Data: Balboni et al. (2022), Harvard Dataverse doi:10.7910/DVN/PPMEIR.},
+]                     %% tabularray outer close
+{                     %% tabularray inner open
+colspec={Q[]Q[]Q[]Q[]Q[]Q[]Q[]},
+hline{2}={1-7}{solid, black, 0.05em},
+hline{1}={1-7}{solid, black, 0.08em},
+hline{16}={1-7}{solid, black, 0.08em},
+column{1-7}={}{halign=l},
+}                     %% tabularray inner close
+Outcome & Wave & Estimate & p-value & 90\% CI & 95\% CI & 99\% CI \\
+Panel A: DiD treatment effects (BDT) &  &  &  &  &  &  \\
+Productive assets & 2009 & 12,003 & <0.001 & 9,870 to 14,135 & 9,443 to 14,563 & 8,576 to 15,430 \\
+Productive assets & 2011 & 16,939 & <0.001 & 13,664 to 20,214 & 13,008 to 20,871 & 11,676 to 22,203 \\
+Livestock value & 2009 & 10,894 & <0.001 & 10,115 to 11,673 & 9,959 to 11,829 & 9,643 to 12,146 \\
+Livestock value & 2011 & 11,731 & <0.001 & 10,009 to 13,453 & 9,664 to 13,799 & 8,963 to 14,499 \\
+Consumption p.c. & 2009 & 706 & 0.144 & -93 to 1,505 & -253 to 1,666 & -578 to 1,991 \\
+Consumption p.c. & 2011 & 1,268 & 0.002 & 628 to 1,909 & 499 to 2,038 & 239 to 2,298 \\
+Respondent income & 2009 & 1,292 & 0.026 & 349 to 2,235 & 160 to 2,424 & -224 to 2,808 \\
+Respondent income & 2011 & 1,822 & 0.001 & 953 to 2,692 & 778 to 2,867 & 425 to 3,220 \\
+Cash savings & 2009 & 1,075 & <0.001 & 956 to 1,195 & 932 to 1,219 & 883 to 1,267 \\
+Cash savings & 2011 & 1,043 & <0.001 & 925 to 1,161 & 902 to 1,185 & 854 to 1,233 \\
+Panel B: Asset threshold (BDT, bootstrap) &  &  &  &  &  &  \\
+A: 2007 -> 2011 transition (replication) &  & 9,555 & 72/499 draws (14.4\%) find no threshold & 8,760 to 10,456 & 8,679 to 10,818 & 8,607 to 13,850 \\
+B: 2009 -> 2011 one-period dynamics &  & none & 475/499 draws (95.2\%) find no threshold & - & - & - \\
+\end{talltblr}
+\end{table}
