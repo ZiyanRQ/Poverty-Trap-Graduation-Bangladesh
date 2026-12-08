@@ -2,6 +2,7 @@
 
 [![run-analysis](https://github.com/ZiyanRQ/Poverty-Trap-Graduation-Bangladesh/actions/workflows/run-analysis.yml/badge.svg)](https://github.com/ZiyanRQ/Poverty-Trap-Graduation-Bangladesh/actions/workflows/run-analysis.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Dashboard](https://img.shields.io/badge/Results_dashboard-live-22B37A.svg)](https://ziyanrq.github.io/Poverty-Trap-Graduation-Bangladesh/)
 
 A replication and extension of Balboni et al. (2022), testing whether BRAC's ultra-poor graduation programme pushes households past a poverty-trap asset threshold.
 
@@ -9,7 +10,9 @@ It turns a three-wave household panel into a reproducible R pipeline for treatme
 
 `R` · `fixest` · `modelsummary` · `ggplot2` · `renv` · `VS Code`
 
-[Analytical approach](#analytical-approach) · [Results](#results) · [Robustness](#robustness) · [Run locally](#run-locally)
+**[Open the interactive results dashboard →](https://ziyanrq.github.io/Poverty-Trap-Graduation-Bangladesh/)**
+
+[Analytical approach](#analytical-approach) · [Results](#results) · [Robustness](#robustness) · [Dashboard](#results-dashboard) · [Run locally](#run-locally)
 
 ![Figure 1: asset transition and one-period asset dynamics](output/figure1_asset_threshold.png)
 
@@ -76,6 +79,18 @@ Consumption is not yet significant in 2009, which suggests that households build
 
 The S-curve replicates, but it is **fragile**. The evidence is consistent with a threshold without being conclusive, which partly supports Kraay and McKenzie's (2014) scepticism.
 
+## Results dashboard
+
+The **[results dashboard](https://ziyanrq.github.io/Poverty-Trap-Graduation-Bangladesh/)** presents the findings in interactive form. It has:
+
+- Treatment-effect charts with a 90/95/99% confidence switch
+- The S-curve with the threshold band
+- The bootstrap distribution and the bandwidth sensitivity check
+- The 2009→2011 dynamics
+- Formatted Tables 1, 2 and A1
+
+The site is static and lives in `docs/`. Its numbers come from `docs/data.js`, which `R/06_dashboard_data.R` writes when you run the pipeline, so rerunning `run_all.R` refreshes the dashboard. It is served by GitHub Pages from the `main` branch's `/docs` folder.
+
 ## Run locally
 
 Requires R 4.5. From the project root, run:
@@ -93,6 +108,8 @@ Requires R 4.5. From the project root, run:
     R/03_poverty_trap.R          Kernel threshold + bootstrap
     R/04_tables_figures.R        Table 1, Figure 1
     R/05_confidence_intervals.R  Table 2 (90/95/99% CIs)
+    R/06_dashboard_data.R        Exports dashboard data to docs/data.js
+    docs/                        GitHub Pages results dashboard
     run_all.R                    Runs everything in order
     renv.lock                    Pinned package versions
     data/                        Raw and derived data (gitignored)

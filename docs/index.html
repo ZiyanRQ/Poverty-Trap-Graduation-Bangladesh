@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Poverty-Trap Graduation: Bangladesh | Results dashboard</title>
+<meta name="description" content="Results dashboard: replication and extension of Balboni et al. (2022) testing for a poverty-trap asset threshold in BRAC's ultra-poor graduation programme, Bangladesh.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script src="data.js"></script>
+<style>
+  :root {
+    --navy: #14243A;
+    --navy-2: #1E3352;
+    --green: #22B37A;        /* brand accent on navy */
+    --green-ink: #13805A;    /* accent text on white (AA contrast) */
+    --series-2009: #2F6FB5;  /* validated categorical pair (light surface) */
+    --series-2011: #1B9E6B;
+    --ink: #1A2230;
+    --ink-2: #5A6475;
+    --rule: #DDE2EA;
+    --paper: #FFFFFF;
+    --paper-2: #F4F6F9;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: "Inter", "Helvetica Neue", Arial, sans-serif; color: var(--ink);
+         background: var(--paper); line-height: 1.55; font-size: 16px; }
+  a { color: var(--green-ink); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
+
+  /* ---------- cover ---------- */
+  .cover { background: var(--navy); color: #fff; position: relative; overflow: hidden; }
+  .cover::before { content: ""; position: absolute; inset: 0;
+    background: repeating-linear-gradient(115deg, rgba(255,255,255,0.025) 0 2px, transparent 2px 26px); }
+  .cover .wrap { position: relative; padding-top: 28px; padding-bottom: 0; }
+  .topline { display: flex; justify-content: space-between; align-items: center; font-size: 13px;
+             color: #B9C4D6; letter-spacing: .02em; }
+  .brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 600; font-size: 15px; }
+  .brand-mark { width: 26px; height: 18px; border: 4px solid var(--green); border-radius: 10px; }
+  .topline a { color: #fff; text-decoration: none; border-bottom: 1px solid var(--green); }
+  .hero { display: grid; grid-template-columns: 1.35fr 1fr; gap: 48px; padding: 88px 0 72px; align-items: end; }
+  .hero h1 { font-size: clamp(44px, 7vw, 86px); line-height: .98; margin: 0; font-weight: 700; letter-spacing: -0.03em; }
+  .hero h1 span { color: var(--green); display: block; }
+  .file-no { color: var(--green); font-size: 14px; margin: 28px 0 10px; letter-spacing: .04em; }
+  .hero .lede { font-size: 22px; font-weight: 300; margin: 0 0 14px; max-width: 34ch; }
+  .hero .sub { color: #B9C4D6; font-size: 14px; max-width: 52ch; margin: 0; }
+  .hero-meta { text-align: right; font-size: 14px; color: #DCE3EE; }
+  .hero-meta b { display: block; color: var(--green); font-weight: 500; margin-top: 18px; }
+  .cover-bar { height: 6px; display: grid; grid-template-columns: 62% 38%; }
+  .cover-bar i:first-child { background: var(--green); } .cover-bar i:last-child { background: #fff; }
+
+  /* ---------- nav ---------- */
+  nav.toc { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.96);
+            backdrop-filter: blur(6px); border-bottom: 1px solid var(--rule); }
+  nav.toc .wrap { display: flex; gap: 26px; overflow-x: auto; padding-top: 14px; padding-bottom: 14px; }
+  nav.toc a { color: var(--ink-2); text-decoration: none; font-size: 13px; white-space: nowrap; font-weight: 500; }
+  nav.toc a span { color: var(--green-ink); margin-right: 6px; font-variant-numeric: tabular-nums; }
+  nav.toc a:hover { color: var(--ink); }
+
+  /* ---------- sections ---------- */
+  section { padding: 88px 0 24px; }
+  .sec-head { display: grid; grid-template-columns: 1fr 1.25fr; gap: 48px; align-items: end;
+              border-top: 2px solid var(--ink); padding-top: 22px; margin-bottom: 44px; }
+  .sec-num { font-size: 13px; color: var(--green-ink); font-weight: 600; letter-spacing: .08em; }
+  .sec-head h2 { font-size: clamp(32px, 4.2vw, 50px); line-height: 1.02; margin: 8px 0 0; letter-spacing: -0.025em; font-weight: 700; }
+  .sec-head h2 em { font-style: normal; color: var(--green-ink); display: block; }
+  .sec-head p { margin: 0; color: var(--ink-2); font-size: 16px; }
+
+  /* KPI tiles */
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--rule); }
+  .kpi { padding: 26px 24px 26px 0; border-bottom: 1px solid var(--rule); }
+  .kpi:not(:nth-child(3n+1)) { padding-left: 24px; border-left: 1px solid var(--rule); }
+  .kpi .v { font-size: 46px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .kpi .v small { font-size: 18px; font-weight: 500; color: var(--ink-2); margin-left: 4px; letter-spacing: 0; }
+  .kpi .l { font-size: 14px; font-weight: 600; margin-top: 10px; }
+  .kpi .d { font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+  .kpi .bar { height: 3px; width: 44px; background: var(--green); margin-bottom: 16px; }
+
+  /* two-column blocks */
+  .split { display: grid; grid-template-columns: 1.6fr 1fr; gap: 40px; margin-top: 48px; }
+  .panel-navy { background: var(--navy); color: #fff; padding: 34px 32px; }
+  .panel-navy h3 { margin: 0 0 4px; font-size: 22px; font-weight: 600; }
+  .panel-navy h3 em { font-style: normal; color: var(--green); }
+  .panel-navy p, .panel-navy li { color: #CBD5E3; font-size: 15px; }
+  .panel-navy ul { padding-left: 18px; margin: 14px 0 0; }
+  .panel-navy li { margin-bottom: 10px; }
+  .panel-navy .big { font-size: 52px; font-weight: 700; letter-spacing: -0.03em; color: #fff; line-height: 1; margin-top: 22px; }
+  .panel-navy .big small { font-size: 16px; color: var(--green); font-weight: 500; margin-left: 6px; letter-spacing: 0; }
+  .panel-navy .rule { height: 1px; background: rgba(255,255,255,.18); margin: 22px 0; }
+  .panel-navy .row { display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; color: #DCE3EE; }
+  .panel-navy .row b { color: #fff; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .prose p { margin: 0 0 14px; }
+  .prose h3 { font-size: 18px; margin: 0 0 10px; }
+
+  /* charts */
+  .chart-card { border-top: 1px solid var(--rule); padding-top: 18px; }
+  .chart-card h3 { font-size: 17px; margin: 0; font-weight: 600; }
+  .chart-card .cap { font-size: 13px; color: var(--ink-2); margin: 4px 0 10px; }
+  .chart { width: 100%; height: 420px; }
+  .multiples { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
+  .multiples .chart { height: 270px; }
+  .multiples h4 { font-size: 14px; margin: 0; font-weight: 600; }
+  .multiples .base { font-size: 12px; color: var(--ink-2); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 40px; }
+
+  /* controls + legend */
+  .controls { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+  .seg { display: inline-flex; border: 1px solid var(--ink); }
+  .seg button { font: inherit; font-size: 13px; font-weight: 600; background: #fff; color: var(--ink);
+                border: 0; padding: 8px 16px; cursor: pointer; }
+  .seg button + button { border-left: 1px solid var(--ink); }
+  .seg button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+  .seg button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  .ctl-label { font-size: 12px; color: var(--ink-2); text-transform: uppercase; letter-spacing: .08em; margin-right: 10px; }
+  .legend { display: flex; gap: 20px; font-size: 13px; color: var(--ink); }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .legend i.sq { border-radius: 2px; }
+
+  /* tables */
+  .tbl-wrap { overflow-x: auto; margin-top: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  caption { text-align: left; font-weight: 600; font-size: 17px; padding-bottom: 12px; }
+  thead th { text-align: right; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .05em;
+             color: #fff; background: var(--navy); padding: 11px 12px; }
+  thead th:first-child { text-align: left; }
+  tbody td { padding: 10px 12px; border-bottom: 1px solid var(--rule); text-align: right; }
+  tbody td:first-child { text-align: left; font-weight: 500; }
+  tbody tr.group td { background: var(--paper-2); font-weight: 700; font-size: 12px; text-transform: uppercase;
+                      letter-spacing: .06em; color: var(--ink-2); text-align: left; }
+  tbody tr:hover td { background: #F7FAF8; }
+  td .se { display: block; color: var(--ink-2); font-size: 12px; }
+  td.ns { color: var(--ink-2); }
+  .col-active { background: #EAF7F1 !important; }
+  thead th.col-active { background: var(--green-ink) !important; }
+  .tnote { font-size: 12px; color: var(--ink-2); margin-top: 10px; max-width: 110ch; }
+  .tables { display: grid; gap: 56px; }
+
+  /* verdict strip */
+  .verdict { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 48px; }
+  .verdict div { padding: 26px 26px 26px 0; border-top: 3px solid var(--green); }
+  .verdict div + div { padding-left: 26px; }
+  .verdict div:nth-child(2) { border-top-color: var(--navy); }
+  .verdict div:nth-child(3) { border-top-color: #B9C4D6; }
+  .verdict h4 { margin: 0 0 8px; font-size: 15px; }
+  .verdict p { margin: 0; font-size: 14px; color: var(--ink-2); }
+
+  figure { margin: 0; }
+  figure img { width: 100%; border: 1px solid var(--rule); }
+  figcaption { font-size: 13px; color: var(--ink-2); margin-top: 8px; }
+
+  footer { background: var(--navy); color: #B9C4D6; margin-top: 96px; font-size: 13px; }
+  footer .wrap { display: grid; grid-template-columns: 1.4fr 1fr; gap: 40px; padding-top: 48px; padding-bottom: 48px; }
+  footer h4 { color: #fff; margin: 0 0 10px; font-size: 15px; }
+  footer a { color: #fff; }
+  footer .cite { margin: 0 0 10px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  @media (max-width: 900px) {
+    .hero, .sec-head, .split, .grid-2, footer .wrap { grid-template-columns: 1fr; }
+    .hero-meta { text-align: left; }
+    .kpis, .verdict { grid-template-columns: 1fr 1fr; }
+    .kpi:not(:nth-child(3n+1)) { padding-left: 0; border-left: 0; }
+    .kpi:nth-child(even) { padding-left: 20px; border-left: 1px solid var(--rule); }
+    .multiples { grid-template-columns: 1fr 1fr; }
+    .verdict div + div { padding-left: 0; }
+  }
+  @media (max-width: 560px) {
+    .wrap { padding: 0 20px; }
+    .kpis, .verdict, .multiples { grid-template-columns: 1fr; }
+    .kpi:nth-child(even) { padding-left: 0; border-left: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="cover">
+  <div class="wrap">
+    <div class="topline">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Results dashboard</div>
+      <a href="https://github.com/ZiyanRQ/Poverty-Trap-Graduation-Bangladesh">View code on GitHub</a>
+    </div>
+    <div class="hero">
+      <div>
+        <h1>Poverty-Trap Graduation<span>Bangladesh</span></h1>
+        <div class="file-no">Replication &amp; extension of Balboni et al. (2022)</div>
+        <p class="lede">Did a one-off asset transfer push ultra-poor households past a poverty trap?</p>
+        <p class="sub">BRAC's Targeting the Ultra-Poor programme, randomised across 40 branches. A 2007–2011 panel of <span data-k="households"></span> households, analysed in R with difference-in-differences and asset-dynamics estimation.</p>
+      </div>
+      <div class="hero-meta">
+        <b>Data</b>Balboni, Bandiera, Burgess, Ghatak &amp; Heil<br>Harvard Dataverse, doi:10.7910/DVN/PPMEIR
+        <b>Prepared by</b>Ziyan Rafiq
+        <b>Built from pipeline</b><span data-k="built"></span>
+      </div>
+    </div>
+  </div>
+  <div class="cover-bar" aria-hidden="true"><i></i><i></i></div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap">
+    <a href="#overview"><span>01</span>Overview</a>
+    <a href="#effects"><span>02</span>Treatment effects</a>
+    <a href="#threshold"><span>03</span>The threshold</a>
+    <a href="#robustness"><span>04</span>Robustness</a>
+    <a href="#tables"><span>05</span>Tables</a>
+    <a href="#method"><span>06</span>Data &amp; method</a>
+  </div>
+</nav>
+
+<main>
+<!-- 01 OVERVIEW -->
+<section id="overview">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="sec-num">01 · OVERVIEW</div><h2>Key results <em>at a glance</em></h2></div>
+      <p>A transfer only breaks a poverty trap if a capital threshold exists, the transfer clears it, and households keep the asset. Each condition is tested directly rather than read off an average effect.</p>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="verdict">
+      <div><h4>The transfer worked on average</h4><p>Assets, income, savings and (by 2011) consumption all rose. Effects persist two years after the transfer.</p></div>
+      <div><h4>An S-shaped curve replicates</h4><p>Households starting below about 9,555 BDT of assets fell back; those above accumulated.</p></div>
+      <div><h4>The threshold is fragile</h4><p>It disappears at wider bandwidths, and after 2009 the dynamics show convergence rather than divergence.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 EFFECTS -->
+<section id="effects">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="sec-num">02 · TREATMENT EFFECTS</div><h2>What the transfer <em>changed</em></h2></div>
+      <p>Difference-in-differences with household and wave fixed effects. Standard errors are clustered by BRAC branch, the unit of randomisation. Each panel has its own scale; values are nominal BDT per year.</p>
+    </div>
+    <div class="controls">
+      <div><span class="ctl-label" id="lvl-label">Confidence level</span>
+        <div class="seg" role="group" aria-labelledby="lvl-label">
+          <button type="button" data-level="90">90%</button>
+          <button type="button" data-level="95" aria-pressed="true">95%</button>
+          <button type="button" data-level="99">99%</button>
+        </div>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span><i style="background:var(--series-2009)"></i>2009 (2 yrs after transfer)</span>
+        <span><i style="background:var(--series-2011)"></i>2011 (4 yrs after)</span>
+      </div>
+    </div>
+    <div class="multiples" id="multiples"></div>
+    <p class="tnote" id="effects-note"></p>
+  </div>
+</section>
+
+<!-- 03 THRESHOLD -->
+<section id="threshold">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="sec-num">03 · THE THRESHOLD</div><h2>Is there a <em>poverty trap?</em></h2></div>
+      <p>A trap implies an S-shaped transition: an unstable crossing of the 45° line. Below it, households run their assets down; above it, they accumulate. This replicates Figure 4a of Balboni et al. (2022).</p>
+    </div>
+    <div class="split" style="margin-top:0">
+      <div class="chart-card">
+        <h3>Asset transition, 2007 → 2011 (treated households)</h3>
+        <p class="cap">Kernel regression, bandwidth 0.062, with pointwise 95% band. Both axes in USD PPP on a log scale. The shaded column is the bootstrap interval for the threshold at the selected confidence level.</p>
+        <div class="chart" id="chart-scurve" role="img" aria-label="S-shaped asset transition curve crossing the 45 degree line at the threshold"></div>
+      </div>
+      <aside class="panel-navy">
+        <h3>Estimated <em>threshold</em></h3>
+        <div class="big" id="thr-big"></div>
+        <div class="rule"></div>
+        <div class="row"><span>In USD PPP (2007)</span><b id="thr-usd"></b></div>
+        <div class="row"><span id="thr-ci-label">95% bootstrap CI</span><b id="thr-ci"></b></div>
+        <div class="row"><span>Treated households starting below</span><b id="thr-below"></b></div>
+        <div class="row"><span>Draws with no threshold</span><b id="thr-none"></b></div>
+        <div class="rule"></div>
+        <p>The transfer itself is worth about 9,300 BDT on average, which is roughly the size of the threshold. That is why the programme lifts most, but not all, households across it.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- 04 ROBUSTNESS -->
+<section id="robustness">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="sec-num">04 · ROBUSTNESS</div><h2>How solid is <em>the threshold?</em></h2></div>
+      <p>The S-curve replicates, but three checks show it is fragile. The evidence is consistent with a threshold without being conclusive.</p>
+    </div>
+    <div class="grid-2" style="margin-top:0">
+      <div class="chart-card">
+        <h3>Bootstrap distribution of the threshold</h3>
+        <p class="cap" id="boot-cap"></p>
+        <div class="chart" id="chart-boot" role="img" aria-label="Histogram of bootstrap threshold estimates"></div>
+      </div>
+      <div class="chart-card">
+        <h3>Sensitivity to the kernel bandwidth</h3>
+        <p class="cap">Threshold estimated at each bandwidth; the authors' choice is 0.062. At 0.15 and above, the curve no longer crosses the 45° line from below.</p>
+        <div class="chart" id="chart-bw" role="img" aria-label="Threshold by bandwidth"></div>
+      </div>
+    </div>
+    <div class="split">
+      <div class="chart-card">
+        <h3>After the programme: asset dynamics, 2009 → 2011</h3>
+        <p class="cap">Change in log assets against 2009 assets: binned means (20 equal-count bins, ±95% CI) and a local-linear fit (bandwidth 0.15). A trap would show an upward zero crossing.</p>
+        <div class="chart" id="chart-dyn" role="img" aria-label="Change in log assets 2009 to 2011 against 2009 assets"></div>
+      </div>
+      <aside class="panel-navy">
+        <h3>Convergence, <em>not divergence</em></h3>
+        <ul>
+          <li>The fitted change falls steadily with the starting level, crossing zero once from above. That is a <b style="color:#fff">stable</b> point at about <b style="color:#fff" id="stable-usd"></b>, not a threshold.</li>
+          <li>Only <b style="color:#fff" id="dyn-share"></b> of bootstrap draws find any upward crossing.</li>
+          <li>Measurement error in assets creates mean reversion, which biases this test against finding a trap, so it is weak evidence against one.</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- 05 TABLES -->
+<section id="tables">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="sec-num">05 · TABLES</div><h2>Full <em>estimates</em></h2></div>
+      <p>The same numbers as <code>output/table1_did.md</code> and <code>output/table2_confidence_levels.md</code> in the repository. The confidence-level buttons in section 02 also highlight the matching column of Table 2.</p>
+    </div>
+    <div class="tables">
+      <div class="tbl-wrap"><table id="t1"><caption>Table 1. Effect of the asset transfer (DiD, household + wave FE)</caption></table>
+        <p class="tnote">Coefficients in BDT, branch-clustered standard errors in brackets. * p&lt;0.10, ** p&lt;0.05, *** p&lt;0.01. Values winsorised at the 99th percentile within wave. The consumption column uses households observed in all three waves.</p></div>
+      <div class="tbl-wrap"><table id="t2"><caption>Table 2. Effects and threshold at 90%, 95% and 99% confidence</caption></table>
+        <p class="tnote">DiD intervals use a t distribution with 39 degrees of freedom (40 branch clusters). Threshold intervals are percentiles of 499 branch-clustered bootstrap draws; draws with no threshold are excluded and counted separately. † The interval includes zero.</p></div>
+      <div class="tbl-wrap"><table id="t3"><caption>Table A1. Baseline balance, 2007</caption></table>
+        <p class="tnote">Differences and p-values from a regression on treatment status with branch-clustered standard errors. Household fixed effects absorb these time-invariant differences in the DiD.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 METHOD -->
+<section id="method">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><div class="sec-num">06 · DATA &amp; METHOD</div><h2>How it was <em>built</em></h2></div>
+      <p>Every number on this page is generated by the R pipeline in the repository (<code>Rscript run_all.R</code>), and the data file for this page is written by <code>R/06_dashboard_data.R</code>.</p>
+    </div>
+    <div class="split" style="margin-top:0">
+      <div class="prose">
+        <h3>Sample</h3>
+        <p>Households targeted as ultra-poor, surveyed in 2007 (baseline), 2009 and 2011, balanced over the three waves: <span data-k="households"></span> households (<span data-k="treated"></span> treated, <span data-k="control"></span> control) in <span data-k="branches"></span> branches. Control branches were treated after 2011, so these waves give a clean randomised comparison.</p>
+        <h3>Estimation</h3>
+        <p><b>Treatment effects:</b> y<sub>it</sub> = α<sub>i</sub> + λ<sub>t</sub> + β<sub>09</sub>(T × 2009) + β<sub>11</sub>(T × 2011) + ε<sub>it</sub>, estimated with <code>fixest</code>.</p>
+        <p><b>Threshold:</b> a kernel regression of log 2011 assets on log post-transfer 2007 assets (Epanechnikov kernel, bandwidth 0.062, following the authors' code). The threshold is the upward crossing of the 45° line; its uncertainty comes from a 499-draw bootstrap that resamples branches.</p>
+        <h3>Limitations</h3>
+        <p>Only three waves (to 2011), so this tests the medium-term pattern rather than the paper's longer-run findings. Values are nominal BDT.</p>
+      </div>
+      <figure>
+        <img src="figure1_asset_threshold.png" alt="Figure 1: Panel A shows the S-shaped asset transition with the threshold; Panel B shows 2009 to 2011 asset dynamics.">
+        <figcaption>Figure 1 as exported for the paper (<code>output/figure1_asset_threshold.png</code>).</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <h4>Sources</h4>
+      <p class="cite">Balboni, C., Bandiera, O., Burgess, R., Ghatak, M. and Heil, A. (2022). Why do people stay poor? <i>Quarterly Journal of Economics</i>, 137(2), 785–844. <a href="https://doi.org/10.1093/qje/qjab045">doi:10.1093/qje/qjab045</a></p>
+      <p class="cite">Balboni, C. et al. (2021). Replication data for: "Why do people stay poor?" Harvard Dataverse. <a href="https://doi.org/10.7910/DVN/PPMEIR">doi:10.7910/DVN/PPMEIR</a></p>
+    </div>
+    <div>
+      <h4>Repository</h4>
+      <p><a href="https://github.com/ZiyanRQ/Poverty-Trap-Graduation-Bangladesh">github.com/ZiyanRQ/Poverty-Trap-Graduation-Bangladesh</a></p>
+      <p>Code under the MIT licence. The data remains under the original authors' Dataverse terms and is not redistributed here.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  const D = window.DASH;
+  const css = getComputedStyle(document.documentElement);
+  const C = {
+    navy: css.getPropertyValue('--navy').trim(), green: css.getPropertyValue('--green').trim(),
+    greenInk: css.getPropertyValue('--green-ink').trim(), s09: css.getPropertyValue('--series-2009').trim(),
+    s11: css.getPropertyValue('--series-2011').trim(), ink: css.getPropertyValue('--ink').trim(),
+    ink2: css.getPropertyValue('--ink-2').trim(), rule: css.getPropertyValue('--rule').trim()
+  };
+  const fmt = (x, d = 0) => (x == null || isNaN(x)) ? '–' : Number(x).toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const signed = x => (x >= 0 ? '+' : '−') + fmt(Math.abs(x));
+  const stars = p => p < 0.01 ? '***' : p < 0.05 ? '**' : p < 0.1 ? '*' : '';
+  const pfmt = p => p < 0.001 ? '<0.001' : p.toFixed(3);
+  let level = 95;
+
+  document.querySelectorAll('[data-k]').forEach(el => {
+    const v = D.meta[el.dataset.k]; el.textContent = typeof v === 'number' ? fmt(v) : v;
+  });
+
+  const base = {
+    font: { family: 'Inter, Helvetica Neue, Arial, sans-serif', size: 12, color: C.ink },
+    paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
+    hoverlabel: { bgcolor: '#fff', bordercolor: C.rule, font: { color: C.ink, size: 12 } },
+    showlegend: false
+  };
+  const axis = extra => Object.assign({ gridcolor: '#EEF1F5', zeroline: false, linecolor: C.rule,
+    tickcolor: C.rule, ticks: 'outside', ticklen: 4, color: C.ink2, title: { font: { size: 12, color: C.ink2 } } }, extra);
+  const cfg = { displayModeBar: false, responsive: true };
+
+  const did = D.did;
+  const outcomes = [...new Set(did.map(d => d.Outcome))];
+  const get = (o, w) => did.find(d => d.Outcome === o && String(d.Wave) === String(w));
+  const ciOf = (row, lv) => [row['CI' + lv + '_low'], row['CI' + lv + '_high']];
+  const thrRow = D.threshold.table[0];
+  const thrCI = lv => [thrRow['CI' + lv + '_low_BDT'], thrRow['CI' + lv + '_high_BDT']];
+  const usd = bdt => bdt / D.meta.bdt_per_usd_ppp;
+
+  // ---------- KPIs ----------
+  const a11 = get('Productive assets', 2011), c11 = get('Consumption p.c.', 2011), i11 = get('Respondent income', 2011);
+  const bm = D.base_means;
+  const kpis = [
+    [fmt(D.meta.households), '', 'Households in the panel', fmt(D.meta.branches) + ' BRAC branches, 3 waves (2007–2011)'],
+    [signed(a11.Estimate), 'BDT', 'Productive assets, 2011', 'vs ' + fmt(bm['Productive assets']) + ' BDT control baseline'],
+    [signed(100 * c11.Estimate / bm['Consumption p.c.']).replace(/(\d)$/, '$1') + '%', '', 'Consumption per capita, 2011', signed(c11.Estimate) + ' BDT; not yet significant in 2009'],
+    [signed(100 * i11.Estimate / bm['Respondent income']) + '%', '', 'Respondent income, 2011', signed(i11.Estimate) + ' BDT, p ' + (i11.p_value < 0.001 ? '< 0.001' : '= ' + pfmt(i11.p_value))],
+    [fmt(D.threshold.bdt), 'BDT', 'Poverty-trap threshold', '≈ USD ' + fmt(D.threshold.usd) + ' PPP; ' + fmt(100 * D.threshold.share_below) + '% of treated start below'],
+    [fmt(100 * D.bootstrap_none / D.meta.boot_reps) + '%', '', 'Bootstrap draws with no threshold', D.bootstrap_none + ' of ' + D.meta.boot_reps + ' branch-clustered draws']
+  ];
+  document.getElementById('kpis').innerHTML = kpis.map(k =>
+    `<div class="kpi"><div class="bar"></div><div class="v">${k[0]}${k[1] ? '<small>' + k[1] + '</small>' : ''}</div><div class="l">${k[2]}</div><div class="d">${k[3]}</div></div>`).join('');
+
+  // ---------- small multiples ----------
+  const mult = document.getElementById('multiples');
+  mult.innerHTML = outcomes.map((o, i) =>
+    `<div class="chart-card"><h4>${o}</h4><div class="base">Control baseline: ${fmt(bm[o])} BDT</div><div class="chart" id="m${i}" role="img" aria-label="${o} treatment effects with confidence intervals"></div></div>`).join('');
+
+  function drawMultiples() {
+    outcomes.forEach((o, i) => {
+      const rows = [get(o, 2009), get(o, 2011)];
+      const all = rows.flatMap(r => ciOf(r, 99)).concat([0]);
+      const lo = Math.min(...all), hi = Math.max(...all), pad = (hi - lo) * 0.12;
+      const traces = rows.map((r, j) => {
+        const [l, h] = ciOf(r, level);
+        return {
+          x: [String(r.Wave)], y: [r.Estimate], type: 'scatter', mode: 'markers',
+          marker: { size: 11, color: j ? C.s11 : C.s09, line: { color: '#fff', width: 2 } },
+          error_y: { type: 'data', symmetric: false, array: [h - r.Estimate], arrayminus: [r.Estimate - l],
+                     color: j ? C.s11 : C.s09, thickness: 2, width: 0 },
+          hovertemplate: `<b>${o}, ${r.Wave}</b><br>Effect: ${signed(r.Estimate)} BDT ${stars(r.p_value)}<br>${level}% CI: ${fmt(l)} to ${fmt(h)}<br>p = ${pfmt(r.p_value)}<extra></extra>`
+        };
+      });
+      Plotly.react('m' + i, traces, Object.assign({}, base, {
+        margin: { l: 52, r: 8, t: 14, b: 30 },
+        xaxis: axis({ type: 'category', gridcolor: 'rgba(0,0,0,0)' }),
+        yaxis: axis({ range: [lo - pad, hi + pad], tickformat: ',.0f', nticks: 6 }),
+        shapes: [{ type: 'line', xref: 'paper', x0: 0, x1: 1, y0: 0, y1: 0, line: { color: C.ink, width: 1 } }]
+      }), cfg);
+    });
+    const c09 = get('Consumption p.c.', 2009), inc09 = get('Respondent income', 2009);
+    document.getElementById('effects-note').textContent =
+      `At ${level}% confidence: ` + did.filter(r => {
+        const [l, h] = ciOf(r, level); return l > 0 || h < 0;
+      }).length + ` of ${did.length} effects exclude zero. Consumption in 2009 (p = ${pfmt(c09.p_value)}) is not significant at any level; income in 2009 (p = ${pfmt(inc09.p_value)}) is significant at 90% and 95% but not at 99%.`;
+  }
+
+  // ---------- S-curve ----------
+  function drawScurve() {
+    const A = D.curveA, [l, h] = thrCI(level);
+    const xmin = Math.min(...A.x_usd), xmax = Math.max(...A.x_usd);
+    Plotly.react('chart-scurve', [
+      { x: A.x_usd.concat([...A.x_usd].reverse()), y: A.hi_usd.concat([...A.lo_usd].reverse()), fill: 'toself',
+        fillcolor: 'rgba(47,111,181,0.16)', line: { width: 0 }, hoverinfo: 'skip', type: 'scatter' },
+      { x: [xmin, xmax], y: [xmin, xmax], mode: 'lines', line: { color: C.ink2, width: 1.5, dash: 'dash' },
+        hoverinfo: 'skip', type: 'scatter' },
+      { x: A.x_usd, y: A.y_usd, mode: 'lines', line: { color: C.s09, width: 2.5 }, type: 'scatter',
+        customdata: A.x_usd.map((x, i) => [A.lo_usd[i], A.hi_usd[i], A.y_usd[i] > x ? 'accumulates' : 'falls back']),
+        hovertemplate: '2007 assets: USD %{x:,.0f}<br>Expected 2011 assets: USD %{y:,.0f}<br>95% band: %{customdata[0]:,.0f} to %{customdata[1]:,.0f}<br>Household %{customdata[2]}<extra></extra>' }
+    ], Object.assign({}, base, {
+      margin: { l: 64, r: 16, t: 16, b: 56 },
+      xaxis: axis({ type: 'log', title: { text: 'Productive assets incl. transfer, 2007 (USD PPP, log scale)' }, tickvals: [400, 500, 600, 700, 800, 1000], tickformat: ',.0f' }),
+      yaxis: axis({ type: 'log', title: { text: 'Productive assets, 2011 (USD PPP, log)' }, tickvals: [300, 400, 500, 700, 1000, 1400], tickformat: ',.0f' }),
+      shapes: [
+        { type: 'rect', xref: 'x', yref: 'paper', x0: usd(l), x1: usd(h), y0: 0, y1: 1, fillcolor: 'rgba(34,179,122,0.13)', line: { width: 0 }, layer: 'below' },
+        { type: 'line', xref: 'x', yref: 'paper', x0: D.threshold.usd, x1: D.threshold.usd, y0: 0, y1: 1, line: { color: C.greenInk, width: 2 } }
+      ],
+      annotations: [
+        { x: Math.log10(D.threshold.usd), y: 1, xref: 'x', yref: 'paper', text: `<b>Threshold ≈ USD ${fmt(D.threshold.usd)}</b>`, showarrow: false, xanchor: 'left', xshift: 8, yanchor: 'top', font: { size: 12, color: C.ink } },
+        { x: Math.log10(xmax), y: Math.log10(xmax), xref: 'x', yref: 'y', text: '45° line: no change', showarrow: false, xanchor: 'right', yanchor: 'bottom', font: { size: 11, color: C.ink2 } }
+      ]
+    }), cfg);
+    document.getElementById('thr-ci-label').textContent = level + '% bootstrap CI';
+    document.getElementById('thr-ci').textContent = fmt(l) + '–' + fmt(h) + ' BDT';
+  }
+
+  // ---------- bootstrap histogram ----------
+  function drawBoot() {
+    const v = D.bootstrap_bdt, [l, h] = thrCI(level);
+    Plotly.react('chart-boot', [{
+      x: v, type: 'histogram', xbins: { size: 100 }, marker: { color: C.s09, line: { color: '#fff', width: 1 } },
+      hovertemplate: '%{x} BDT<br>%{y} draws<extra></extra>'
+    }], Object.assign({}, base, {
+      margin: { l: 52, r: 16, t: 16, b: 56 }, bargap: 0.04,
+      xaxis: axis({ title: { text: 'Threshold estimate (BDT)' }, tickformat: ',.0f', range: [8200, 14200] }),
+      yaxis: axis({ title: { text: 'Bootstrap draws' } }),
+      shapes: [
+        { type: 'rect', xref: 'x', yref: 'paper', x0: l, x1: h, y0: 0, y1: 1, fillcolor: 'rgba(34,179,122,0.12)', line: { width: 0 }, layer: 'below' },
+        { type: 'line', xref: 'x', yref: 'paper', x0: D.threshold.bdt, x1: D.threshold.bdt, y0: 0, y1: 1, line: { color: C.greenInk, width: 2 } }
+      ],
+      annotations: [{ x: D.threshold.bdt, y: 1, xref: 'x', yref: 'paper', text: `<b>Point estimate ${fmt(D.threshold.bdt)}</b>`, showarrow: false, xanchor: 'left', xshift: 6, yanchor: 'top', font: { size: 12 } },
+        { x: h, y: 0.86, xref: 'x', yref: 'paper', text: `${level}% interval`, showarrow: false, xanchor: 'left', xshift: 6, font: { size: 11, color: C.ink2 } }]
+    }), cfg);
+    document.getElementById('boot-cap').textContent =
+      `${D.meta.boot_reps - D.bootstrap_none} of ${D.meta.boot_reps} branch-resampled draws find a threshold; the other ${D.bootstrap_none} (${fmt(100 * D.bootstrap_none / D.meta.boot_reps, 1)}%) find none. The shaded band is the ${level}% percentile interval.`;
+  }
+
+  // ---------- bandwidth ----------
+  function drawBw() {
+    const B = D.bandwidth;
+    const found = B.filter(b => b.threshold_BDT != null), none = B.filter(b => b.threshold_BDT == null);
+    const ymin = 8000;
+    Plotly.newPlot('chart-bw', [
+      { x: found.map(b => b.bandwidth), y: found.map(b => b.threshold_BDT), mode: 'lines+markers', type: 'scatter',
+        line: { color: C.s09, width: 2 }, marker: { size: 11, color: found.map(b => b.bandwidth === 0.062 ? C.greenInk : C.s09), line: { color: '#fff', width: 2 } },
+        hovertemplate: 'Bandwidth %{x}<br>Threshold: %{y:,.0f} BDT<extra></extra>' },
+      { x: none.map(b => b.bandwidth), y: none.map(() => ymin + 300), mode: 'markers+text', type: 'scatter',
+        marker: { size: 11, symbol: 'x-thin-open', color: C.ink2, line: { width: 2, color: C.ink2 } },
+        text: none.map(() => 'no threshold'), textposition: 'top center', textfont: { size: 11, color: C.ink2 },
+        hovertemplate: 'Bandwidth %{x}<br>No upward crossing of the 45° line<extra></extra>' }
+    ], Object.assign({}, base, {
+      margin: { l: 60, r: 16, t: 16, b: 56 },
+      xaxis: axis({ title: { text: 'Kernel bandwidth (log assets)' }, tickvals: B.map(b => b.bandwidth), range: [0.02, 0.29] }),
+      yaxis: axis({ title: { text: 'Threshold (BDT)' }, tickformat: ',.0f', range: [ymin, 11000] }),
+      annotations: [{ x: 0.062, y: found.find(b => b.bandwidth === 0.062).threshold_BDT, text: "authors' choice", showarrow: true, arrowhead: 0, ax: 40, ay: -34, font: { size: 11, color: C.ink2 }, arrowcolor: C.ink2 }]
+    }), cfg);
+  }
+
+  // ---------- 2009-2011 dynamics ----------
+  function drawDyn() {
+    const B = D.dynamicsB, bins = B.bins;
+    Plotly.newPlot('chart-dyn', [
+      { x: B.x_usd.concat([...B.x_usd].reverse()), y: B.hi.concat([...B.lo].reverse()), fill: 'toself',
+        fillcolor: 'rgba(27,158,107,0.14)', line: { width: 0 }, hoverinfo: 'skip', type: 'scatter' },
+      { x: B.x_usd, y: B.y, mode: 'lines', line: { color: C.s11, width: 2.5 }, type: 'scatter',
+        hovertemplate: '2009 assets: USD %{x:,.0f}<br>Fitted Δ log assets: %{y:.2f}<extra></extra>' },
+      { x: bins.map(b => b.x_usd), y: bins.map(b => b.y), mode: 'markers', type: 'scatter',
+        marker: { size: 9, color: C.navy, line: { color: '#fff', width: 2 } },
+        error_y: { type: 'data', symmetric: false, array: bins.map(b => b.hi - b.y), arrayminus: bins.map(b => b.y - b.lo), color: C.navy, thickness: 1.5, width: 0 },
+        customdata: bins.map(b => [b.n, b.lo, b.hi]),
+        hovertemplate: 'Bin mean, USD %{x:,.0f}<br>Δ log assets: %{y:.2f} [%{customdata[1]:.2f}, %{customdata[2]:.2f}]<br>%{customdata[0]} households<extra></extra>' }
+    ], Object.assign({}, base, {
+      margin: { l: 56, r: 16, t: 16, b: 56 },
+      xaxis: axis({ type: 'log', title: { text: 'Productive assets, 2009 (USD PPP, log scale)' }, tickvals: [10, 30, 100, 300, 1000, 3000], tickformat: ',.0f' }),
+      yaxis: axis({ title: { text: 'Δ log productive assets, 2009 → 2011' }, tickformat: '.1f' }),
+      shapes: [{ type: 'line', xref: 'paper', x0: 0, x1: 1, y0: 0, y1: 0, line: { color: C.ink, width: 1, dash: 'dash' } }].concat(
+        D.threshold.stable_point_usd ? [{ type: 'line', xref: 'x', yref: 'paper', x0: D.threshold.stable_point_usd, x1: D.threshold.stable_point_usd, y0: 0, y1: 1, line: { color: C.ink2, width: 1.5, dash: 'dot' } }] : []),
+      annotations: D.threshold.stable_point_usd ? [{ x: Math.log10(D.threshold.stable_point_usd), y: 0.02, xref: 'x', yref: 'paper', text: `Stable point ≈ USD ${fmt(D.threshold.stable_point_usd)}`, showarrow: false, xanchor: 'right', xshift: -6, yanchor: 'bottom', font: { size: 11, color: C.ink2 } }] : []
+    }), cfg);
+    document.getElementById('stable-usd').textContent = 'USD ' + fmt(D.threshold.stable_point_usd) + ' PPP';
+    document.getElementById('dyn-share').textContent = fmt(100 * (1 - D.bootstrapB_none / D.meta.boot_reps), 0) + '%';
+  }
+
+  // ---------- threshold panel ----------
+  document.getElementById('thr-big').innerHTML = fmt(D.threshold.bdt) + '<small>BDT</small>';
+  document.getElementById('thr-usd').textContent = 'USD ' + fmt(D.threshold.usd);
+  document.getElementById('thr-below').textContent = fmt(100 * D.threshold.share_below) + '%';
+  document.getElementById('thr-none').textContent = D.bootstrap_none + ' / ' + D.meta.boot_reps;
+
+  // ---------- tables ----------
+  function table1() {
+    const head = '<thead><tr><th></th>' + outcomes.map(o => `<th>${o}</th>`).join('') + '</tr></thead>';
+    const cell = r => `<td>${fmt(r.Estimate)}${stars(r.p_value)}<span class="se">(${fmt(r.SE)})</span></td>`;
+    const body = '<tbody>' +
+      ['2009', '2011'].map(w => `<tr><td>Treatment × ${w}</td>${outcomes.map(o => cell(get(o, w))).join('')}</tr>`).join('') +
+      `<tr><td>Baseline control mean</td>${outcomes.map(o => `<td>${fmt(bm[o])}</td>`).join('')}</tr>` +
+      `<tr><td>Households</td>${outcomes.map(o => `<td>${o === 'Consumption p.c.' ? fmt(D.meta.households_cons) : fmt(D.meta.households)}</td>`).join('')}</tr>` +
+      `<tr><td>Household &amp; wave FE</td>${outcomes.map(() => '<td>Yes</td>').join('')}</tr></tbody>`;
+    document.getElementById('t1').insertAdjacentHTML('beforeend', head + body);
+  }
+  function table2() {
+    const lv = [90, 95, 99];
+    const head = '<thead><tr><th>Outcome</th><th>Wave</th><th>Estimate</th><th>p-value</th>' +
+      lv.map(l => `<th data-col="${l}">${l}% CI</th>`).join('') + '</tr></thead>';
+    let body = '<tbody><tr class="group"><td colspan="7">Panel A · DiD treatment effects (BDT)</td></tr>';
+    did.forEach(r => {
+      body += `<tr><td>${r.Outcome}</td><td>${r.Wave}</td><td>${fmt(r.Estimate)}${stars(r.p_value)}</td><td>${pfmt(r.p_value)}</td>` +
+        lv.map(l => { const [a, b] = ciOf(r, l); const ns = a < 0 && b > 0; return `<td data-col="${l}" class="${ns ? 'ns' : ''}">${fmt(a)} to ${fmt(b)}${ns ? ' †' : ''}</td>`; }).join('') + '</tr>';
+    });
+    body += '<tr class="group"><td colspan="7">Panel B · Asset threshold (BDT, bootstrap)</td></tr>';
+    D.threshold.table.forEach(t => {
+      body += `<tr><td>${t.Specification}</td><td></td><td>${t.Threshold_BDT == null ? 'none' : fmt(t.Threshold_BDT)}</td><td>${t.Draws_no_threshold}/${t.Draws} none</td>` +
+        lv.map(l => `<td data-col="${l}">${t['CI' + l + '_low_BDT'] == null ? '–' : fmt(t['CI' + l + '_low_BDT']) + ' to ' + fmt(t['CI' + l + '_high_BDT'])}</td>`).join('') + '</tr>';
+    });
+    document.getElementById('t2').insertAdjacentHTML('beforeend', head + body + '</tbody>');
+  }
+  function table3() {
+    const head = '<thead><tr><th>Variable</th><th>Control</th><th>Treatment</th><th>Difference</th><th>p-value</th></tr></thead>';
+    const d = v => Math.abs(v) < 10 ? fmt(v, 2) : fmt(v);
+    const body = '<tbody>' + D.balance.map(b =>
+      `<tr><td>${b.Variable}</td><td>${d(b.Control)}</td><td>${d(b.Treatment)}</td><td>${d(b.Difference)}</td><td>${pfmt(b.p_value)}</td></tr>`).join('') + '</tbody>';
+    document.getElementById('t3').insertAdjacentHTML('beforeend', head + body);
+  }
+  function highlight() {
+    document.querySelectorAll('#t2 [data-col]').forEach(el => el.classList.toggle('col-active', el.dataset.col === String(level)));
+  }
+
+  // ---------- wiring ----------
+  function redraw() { drawMultiples(); drawScurve(); drawBoot(); highlight(); }
+  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+    level = Number(b.dataset.level);
+    document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    redraw();
+  }));
+  table1(); table2(); table3();
+  redraw(); drawBw(); drawDyn();
+})();
+</script>
+</body>
+</html>
