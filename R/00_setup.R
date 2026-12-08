@@ -3,11 +3,19 @@
 # Raw data: Balboni, Bandiera, Burgess, Ghatak & Heil (2022) replication files,
 # Harvard Dataverse, doi:10.7910/DVN/PPMEIR (file PovertyTraps_replication_data).
 
-pkgs <- c("haven", "dplyr", "tidyr", "fixest", "modelsummary", "ggplot2",
-          "patchwork", "scales")
-missing <- pkgs[!pkgs %in% rownames(installed.packages())]
-if (length(missing)) install.packages(missing, repos = "https://cloud.r-project.org")
-invisible(lapply(pkgs, function(p) suppressPackageStartupMessages(library(p, character.only = TRUE))))
+# Package versions are pinned in renv.lock. On a new machine run
+#   install.packages("renv"); renv::restore()
+# once from the project root before sourcing this file.
+suppressPackageStartupMessages({
+  library(haven)
+  library(dplyr)
+  library(tidyr)
+  library(fixest)
+  library(modelsummary)
+  library(ggplot2)
+  library(patchwork)
+  library(scales)
+})
 
 dir.create("data/raw", recursive = TRUE, showWarnings = FALSE)
 dir.create("data/derived", recursive = TRUE, showWarnings = FALSE)

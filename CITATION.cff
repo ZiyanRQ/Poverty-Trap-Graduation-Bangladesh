@@ -1,0 +1,55 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below, together with the original data and paper."
+title: "Poverty-Trap Graduation: Bangladesh. Replication and extension of Balboni et al. (2022)"
+type: software
+authors:
+  - family-names: Rafiq
+    given-names: Ziyan
+repository-code: "https://github.com/ZiyanRQ/Poverty-Trap-Graduation-Bangladesh"
+license: MIT
+version: 1.0.0
+date-released: "2026-12-08"
+keywords:
+  - poverty traps
+  - development economics
+  - difference-in-differences
+  - replication
+  - R
+references:
+  - type: data
+    title: "Replication Data for: 'Why Do People Stay Poor?'"
+    authors:
+      - family-names: Balboni
+        given-names: Clare
+      - family-names: Bandiera
+        given-names: Oriana
+      - family-names: Burgess
+        given-names: Robin
+      - family-names: Ghatak
+        given-names: Maitreesh
+      - family-names: Heil
+        given-names: Anton
+    year: 2021
+    publisher:
+      name: Harvard Dataverse
+    doi: 10.7910/DVN/PPMEIR
+  - type: article
+    title: "Why Do People Stay Poor?"
+    authors:
+      - family-names: Balboni
+        given-names: Clare
+      - family-names: Bandiera
+        given-names: Oriana
+      - family-names: Burgess
+        given-names: Robin
+      - family-names: Ghatak
+        given-names: Maitreesh
+      - family-names: Heil
+        given-names: Anton
+    journal: "The Quarterly Journal of Economics"
+    year: 2022
+    volume: 137
+    issue: 2
+    start: 785
+    end: 844
+    doi: 10.1093/qje/qjab045

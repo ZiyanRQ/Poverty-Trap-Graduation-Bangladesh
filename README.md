@@ -1,95 +1,115 @@
-# Poverty-trap threshold in BRAC's ultra-poor graduation programme, Bangladesh
+# Poverty-Trap Graduation: Bangladesh
 
-Replication and extension of Balboni et al. (2022): testing for a poverty-trap asset threshold in BRAC's ultra-poor graduation programme, Bangladesh, using a 3-wave household panel (DiD with household FE + asset-dynamics estimation) in R.
+[![run-analysis](https://github.com/ZiyanRQ/Poverty-Trap-Graduation-Bangladesh/actions/workflows/run-analysis.yml/badge.svg)](https://github.com/ZiyanRQ/Poverty-Trap-Graduation-Bangladesh/actions/workflows/run-analysis.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-## Data
+A replication and extension of Balboni et al. (2022), testing whether BRAC's ultra-poor graduation programme pushes households past a poverty-trap asset threshold.
 
-The analysis uses the public replication data for Balboni, Bandiera, Burgess, Ghatak and Heil (2022). The raw file is **not** committed to this repository: `R/00_setup.R` downloads it from Harvard Dataverse (≈38 MB) on first run and saves it to `data/raw/`.
+It turns a three-wave household panel into a reproducible R pipeline for treatment-effect estimation, asset-dynamics analysis and robustness testing.
 
-- **Source file:** `PovertyTraps_replication_data` (Stata format, Dataverse file id 5375876)
-- **Sample:** households targeted as ultra-poor (`stup == 1`), survey waves 1–3 (2007 baseline, 2009, 2011), balanced over the three waves: **6,273 households** (3,586 treatment, 2,687 control) in 40 BRAC branches; **5,216** have consumption in all three waves.
-- **Design:** treatment was randomised across branches (20 treatment, 20 control). Control branches were treated after the 2011 survey, so waves 1–3 give a clean experimental comparison.
+`R` · `fixest` · `modelsummary` · `ggplot2` · `renv` · `VS Code`
 
-**Please cite the data and paper:**
+[Analytical approach](#analytical-approach) · [Results](#results) · [Robustness](#robustness) · [Run locally](#run-locally)
 
-> Balboni, C., Bandiera, O., Burgess, R., Ghatak, M. and Heil, A. (2021). *Replication Data for: "Why Do People Stay Poor?"* Harvard Dataverse, V1. https://doi.org/10.7910/DVN/PPMEIR
+![Figure 1: asset transition and one-period asset dynamics](output/figure1_asset_threshold.png)
 
-> Balboni, C., Bandiera, O., Burgess, R., Ghatak, M. and Heil, A. (2022). Why Do People Stay Poor? *Quarterly Journal of Economics*, 137(2), 785–844. https://doi.org/10.1093/qje/qjab045
+*Panel A recovers the S-shaped asset transition; Panel B tests whether it persists after the programme.*
 
-## How to reproduce
+## What it does
 
-You need R ≥ 4.3. From the project root, run:
+The question is not simply "did the transfer help?". A one-off asset transfer only breaks a poverty trap if a capital threshold exists, the transfer clears it, and the asset is kept. This project tests each condition directly rather than relying on an average treatment effect.
 
-```
-Rscript run_all.R
-```
-
-This installs any missing packages, downloads the data, and writes every table and figure to `output/`. It takes about 2–5 minutes; the branch-clustered bootstrap (499 draws) is the slow step. For a quick check, set `options(boot_reps = 49)` first.
-
-| Script | What it does |
+| Stage | What it provides |
 |---|---|
-| `R/00_setup.R` | Loads packages, creates folders, downloads the raw data |
-| `R/01_clean.R` | Builds the balanced ultra-poor panel and the asset stock used in the threshold analysis |
-| `R/02_did.R` | Runs the DiD with household and wave FE (SEs clustered by branch) and the baseline balance checks |
-| `R/03_poverty_trap.R` | Estimates the asset transition equation and the threshold, with a branch-clustered bootstrap |
-| `R/04_tables_figures.R` | Writes Table 1 and Figure 1 |
-| `R/05_confidence_intervals.R` | Writes Table 2: DiD and threshold intervals at 90/95/99% |
+| Data cleaning | Builds a balanced panel of 6,273 ultra-poor households across 40 BRAC branches (2007, 2009, 2011). |
+| Treatment effects | Difference-in-differences with household and wave fixed effects, branch-clustered SEs. |
+| Threshold test | Kernel regression of 2011 on 2007 assets; finds where the curve crosses the 45° line. |
+| Robustness | Bandwidth sensitivity, 499 branch-clustered bootstrap draws, and 2009–2011 dynamics. |
+| Confidence levels | 90/95/99% intervals for every key estimate ([Table 2](output/table2_confidence_levels.md)). |
 
-## Methods
+## The programme
 
-**1. Difference-in-differences.** For each outcome, we estimate
+BRAC's **Targeting the Ultra-Poor (TUP)** programme gives ultra-poor women a one-off productive asset, usually livestock, together with a consumption stipend and two years of coaching. Treatment was randomised across 40 branches, so the design supports causal inference, with uncertainty assessed at branch level.
 
-$$y_{it} = \alpha_i + \lambda_t + \beta_{09}\,(T_i \times 2009_t) + \beta_{11}\,(T_i \times 2011_t) + \varepsilon_{it}$$
+## Analytical approach
 
-with household fixed effects α_i and wave fixed effects λ_t. Standard errors are clustered by branch (40 clusters). The outcomes are productive assets, livestock value, per-capita consumption, respondent income and cash savings. Values are nominal BDT per year, winsorised at the 99th percentile within each wave.
+**1. Average effects (DiD)**
 
-**2. Poverty-trap threshold.**
+    y_it = α_i + λ_t + β₁(Treat × 2009) + β₂(Treat × 2011) + ε_it
 
-- **(A) Replication of Balboni et al., Fig. 4a.** This is a kernel regression of log assets in 2011 on log post-transfer assets in 2007 (baseline assets plus the transferred cow, valued at the branch median price). It uses treated households, Stata-equivalent Epanechnikov kernel and the authors' bandwidth of 0.062. The threshold is the point where the fitted curve crosses the 45° line from below: households below it lose assets, and households above it accumulate. The asset construction and trimming follow the authors' `1.data_creation.do`.
-- **(B) Extension.** This looks at one-period dynamics: the change in log assets from 2009 to 2011 against log assets in 2009. It uses a binned scatter (20 bins) plus a local-linear fit. A threshold would show up as an upward zero crossing.
-- **Uncertainty.** We get 95% CIs for the threshold from a 499-draw bootstrap that resamples branches.
+This is estimated with `fixest::feols`, clustered by `branchid`, on productive assets, livestock, consumption, income and savings.
 
-## Key results
+**2. Poverty-trap test**
 
-**Treatment effects (Table 1).** Coefficients are in BDT, with the baseline control mean in brackets.
+A trap implies an S-shaped transition with an **unstable** crossing of the 45° line. Households below the crossing run their assets down, and households above it accumulate. The threshold is the point where the kernel-smoothed curve crosses the 45° line from below.
 
-| Outcome | 2009 | 2011 |
+**3. Extensions**
+
+- Bandwidth sensitivity, from 0.04 to 0.25
+- A branch-clustered bootstrap (499 draws) of the threshold location
+- 2009→2011 dynamics, to test whether divergence persists after the programme
+
+## Results
+
+Full estimates are in [Table 1](output/table1_did.md).
+
+| Outcome (2011) | Effect | Control baseline |
 |---|---|---|
-| Productive assets [3,871] | +12,003*** | +16,939*** |
-| Livestock value [793] | +10,894*** | +11,731*** |
-| Consumption p.c. [11,277] | +706 (n.s.) | +1,268*** (+11%) |
-| Respondent income [5,265] | +1,292** | +1,822*** (+35%) |
-| Cash savings [125] | +1,075*** | +1,043*** |
+| Productive assets | +16,939 BDT*** | 3,871 |
+| Livestock value | +11,731 BDT*** | 793 |
+| Consumption p.c. | +1,268 BDT*** (~11%) | 11,277 |
+| Respondent income | +1,822 BDT*** (~35%) | 5,265 |
+| Cash savings | +1,043 BDT*** | 125 |
 
-**Threshold.**
+Consumption is not yet significant in 2009, which suggests that households build assets first and raise consumption later.
 
-| Specification | Threshold | 95% CI (bootstrap) | Share of treated below |
-|---|---|---|---|
-| (A) 2007 → 2011 transition | **9,555 BDT ≈ USD 518 PPP** | 8,680 – 10,820 BDT | 41.5% |
-| (B) 2009 → 2011 one-period | no upward crossing | — | — |
+**Threshold:** about **9,555 BDT (≈ USD 518 PPP)**, with a 95% CI of 8,679–10,818. 41% of treated households start below it.
 
-What the threshold results show:
+## Robustness
 
-- **(A) replicates the S-shaped transition and the unstable steady state** of the original paper.
-- **The threshold is sensitive to the bandwidth.** It moves little for bandwidths of 0.04–0.10 (9,500–10,200 BDT) but disappears at 0.15 or above (`output/threshold_bandwidth_sensitivity.csv`). About 14% of bootstrap draws find no crossing.
-- **(B) shows convergence, not a trap.** Once the transfer is absorbed, asset changes from 2009 to 2011 fall steadily with the starting level, with a single *stable* point at about USD 286 PPP. Mean reversion from measurement error in assets would push in this direction, so (B) is a weak test against a trap rather than evidence against one.
-- **Conclusions across confidence levels (Table 2).** Every effect in 2011 excludes zero even at 99%. The 2009 consumption effect is not significant at any level (p = 0.14). The 2009 income effect is significant at 95% but not at 99% (p = 0.026). The threshold interval is 8,760–10,456 BDT at 90%, 8,679–10,818 BDT at 95% and 8,607–13,850 BDT at 99%. In 72 of 499 bootstrap draws (14.4%) no threshold is found at all, and the 2009→2011 specification finds one in only about 5% of draws.
-- **Baseline balance is imperfect.** Treated households have younger respondents and more male heads (`output/tableA1_baseline_balance.csv`). The household fixed effects absorb these time-invariant differences.
+| Check | Finding |
+|---|---|
+| Bandwidth | The threshold exists for bandwidths of 0.04–0.10 and disappears at 0.15 or above. |
+| Bootstrap | 14% of draws (72/499) find no threshold. |
+| 99% CI | The upper bound widens to 13,850 BDT. |
+| 2009→2011 | There is a single stable point (~USD 286), so the dynamics show convergence rather than a trap. |
 
-## Output
+The S-curve replicates, but it is **fragile**. The evidence is consistent with a threshold without being conclusive, which partly supports Kraay and McKenzie's (2014) scepticism.
 
-- `output/table1_did.{html,tex,md}` contains Table 1, the DiD estimates.
-- `output/table2_confidence_levels.{html,tex,md}` contains Table 2, with 90/95/99% CIs and p-values. The raw numbers are in `table2a_*.csv` and `table2b_*.csv`.
-- `output/figure1_asset_threshold.{png,pdf}` contains Figure 1, with panel (A) for the transition equation and threshold and panel (B) for one-period dynamics.
-- `output/threshold_estimates.csv` and `output/threshold_bandwidth_sensitivity.csv` contain the threshold estimates and the bandwidth checks.
-- `output/tableA1_baseline_balance.csv` contains the baseline randomisation balance.
+## Run locally
 
-## Repository layout
+Requires R 4.5. From the project root, run:
 
-```
-├── R/              analysis scripts (run in order via run_all.R)
-├── data/raw/       raw Dataverse file (downloaded, git-ignored)
-├── data/derived/   intermediate .rds files (rebuilt, git-ignored)
-├── output/         tables and figures
-└── run_all.R
-```
+    Rscript -e "install.packages('renv'); renv::restore()"
+    Rscript run_all.R
+
+`renv::restore()` installs the exact package versions pinned in `renv.lock`; you only need it once. `run_all.R` then runs the full pipeline in about 3 minutes. The raw data is gitignored and is downloaded from Harvard Dataverse on the first run. The bootstrap seed is fixed, so the results reproduce exactly. The GitHub Action above reruns the whole pipeline on every push.
+
+## Project structure
+
+    R/00_setup.R                 Packages, folders, raw-data download
+    R/01_clean.R                 Balanced panel construction
+    R/02_did.R                   DiD with household + wave FE
+    R/03_poverty_trap.R          Kernel threshold + bootstrap
+    R/04_tables_figures.R        Table 1, Figure 1
+    R/05_confidence_intervals.R  Table 2 (90/95/99% CIs)
+    run_all.R                    Runs everything in order
+    renv.lock                    Pinned package versions
+    data/                        Raw and derived data (gitignored)
+    output/                      Tables (.html/.md/.tex/.csv) and figures
+
+## Data and citation
+
+The data is not redistributed here. It stays under its Dataverse terms of use; see [LICENSE](LICENSE). To cite this repository, use GitHub's "Cite this repository" button, which reads `CITATION.cff`.
+
+Balboni, C., Bandiera, O., Burgess, R., Ghatak, M. and Heil, A. (2021). *Replication data for: "Why do people stay poor?"* Harvard Dataverse. https://doi.org/10.7910/DVN/PPMEIR
+
+Balboni, C., Bandiera, O., Burgess, R., Ghatak, M. and Heil, A. (2022). Why do people stay poor? *Quarterly Journal of Economics*, 137(2), 785–844. https://doi.org/10.1093/qje/qjab045
+
+## Limitations
+
+The panel has only three waves (to 2011), so this tests the medium-term pattern rather than the paper's longer-run findings. Values are nominal BDT. Mean reversion from measurement error may explain part of the 2009–2011 convergence.
+
+## License
+
+The code is MIT-licensed; see [LICENSE](LICENSE). The data remains under the original authors' Dataverse terms.
