@@ -1,22 +1,40 @@
+<div align="center">
+
 # Poverty-Trap Graduation: Bangladesh
 
+**Did a one-off asset transfer push ultra-poor households past a poverty trap?**
+
+A replication and extension of Balboni et al. (2022), testing whether BRAC's
+ultra-poor graduation programme pushes households past a poverty-trap asset
+threshold. It turns a three-wave household panel into a reproducible R pipeline
+for treatment-effect estimation, asset-dynamics analysis and robustness testing.
+
+[![R](https://img.shields.io/badge/R-4.5-276DC3?logo=r&logoColor=white)](https://www.r-project.org/)
+[![fixest](https://img.shields.io/badge/Econometrics-fixest-14243A)](https://lrberge.github.io/fixest/)
+[![modelsummary](https://img.shields.io/badge/Tables-modelsummary-1B9E6B)](https://modelsummary.com/)
+[![ggplot2](https://img.shields.io/badge/Figures-ggplot2-2F6FB5)](https://ggplot2.tidyverse.org/)
+[![renv](https://img.shields.io/badge/Reproducible-renv-8993be)](https://rstudio.github.io/renv/)
+[![Data](https://img.shields.io/badge/Data-Harvard%20Dataverse-A51C30)](https://doi.org/10.7910/DVN/PPMEIR)
 [![run-analysis](https://github.com/ZiyanRQ/Poverty-Trap-Graduation-Bangladesh/actions/workflows/run-analysis.yml/badge.svg)](https://github.com/ZiyanRQ/Poverty-Trap-Graduation-Bangladesh/actions/workflows/run-analysis.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Dashboard](https://img.shields.io/badge/Results_dashboard-live-22B37A.svg)](https://ziyanrq.github.io/Poverty-Trap-Graduation-Bangladesh/)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-A replication and extension of Balboni et al. (2022), testing whether BRAC's ultra-poor graduation programme pushes households past a poverty-trap asset threshold.
+### [▶ Open the live results dashboard](https://ziyanrq.github.io/Poverty-Trap-Graduation-Bangladesh/)
 
-It turns a three-wave household panel into a reproducible R pipeline for treatment-effect estimation, asset-dynamics analysis and robustness testing.
-
-`R` · `fixest` · `modelsummary` · `ggplot2` · `renv` · `VS Code`
-
-**[Open the interactive results dashboard →](https://ziyanrq.github.io/Poverty-Trap-Graduation-Bangladesh/)**
+<sub>Interactive charts with a 90/95/99% confidence switch, plus Tables 1, 2 and A1.
+<br>Rebuilt from the pipeline by <code>Rscript run_all.R</code>; the source is in <a href="docs/">docs/</a>.</sub>
 
 [Analytical approach](#analytical-approach) · [Results](#results) · [Robustness](#robustness) · [Dashboard](#results-dashboard) · [Run locally](#run-locally)
 
+</div>
+
 ![Figure 1: asset transition and one-period asset dynamics](output/figure1_asset_threshold.png)
 
-*Panel A recovers the S-shaped asset transition; Panel B tests whether it persists after the programme.*
+<div align="center">
+<sub>Panel A recovers the S-shaped asset transition and the threshold; Panel B tests
+whether the divergence persists after the programme, 2009 to 2011.</sub>
+</div>
+
+---
 
 ## What it does
 
